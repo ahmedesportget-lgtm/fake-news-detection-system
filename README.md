@@ -1,62 +1,96 @@
-# Fake_News_Detection_System
- Fake news detection system is based on Machine learning.
-<img src="GIF/gif.gif">
+# Fake News Detection System
 
-# Introduction
-The fake news detection system is a web application that tells you about news, the news is fake or not.
+A small Flask application that classifies news article text as `FAKE` or `REAL`.
+It trains a scikit-learn pipeline on the included dataset and can extract an
+article summary from a URL before making a prediction.
 
-# Abstract 
-The fake news Detection system will be trained by a bidirectional neural network and LSTM based deep learning model to detected fake news from given corpus. This project could be practically used to predict whether the circulating news is fake or not.
+## How it works
 
-# File structure
-<img src="image/file-structure.png">
+The training script builds a pipeline with:
 
-# Datasets
-Dowloads datasets 
-* fake_or_real_news.csv: A datasets with the following attributes
-  1. Id: unique id for a news article.
-  2. Title: The title of a news article.
-  3. Text: Text of the news article.
-  4. Label: REAL or FAKE.
-  > size of datasets id 6336*4
-  
-  Dataset Link :- https://www.kaggle.com/hassanamin/textdb3?select=fake_or_real_news.csv
+1. `TfidfVectorizer` using English stop words.
+2. `MultinomialNB` for classification.
 
+The data is split into training and test sets (80/20). The script prints a
+classification report and confusion matrix, then saves the trained pipeline to
+`models/model.pickle`.
 
-# Program Structure
-* fake_news_detection.py - This contains code fot our Machine Learning model to classify the model 
-* app.py - This contains Flask APIs that receives news url through GUI or API calls, extracts the article from the url, feeds it to the model and returns the prediction.
-* templates - This folder contains the HTML template to allow user to enter url and displays whether the news is fake or real.
-* static - This folder contains the CSS file.
+The Flask app loads that model. On the home page, submit a publicly accessible
+news article URL; the app extracts and summarizes the article with
+`newspaper3k`, then displays the model's predicted label.
 
+## Dataset
 
+The project includes `datasets/fake_or_real_news.csv`, with columns `id`,
+`title`, `text`, and `label`. Labels in the data are `FAKE` and `REAL`.
 
+The dataset is also available from
+[Kaggle](https://www.kaggle.com/datasets/hassanamin/textdb3).
 
-# Graphs and table
-* Confussion Matrix
-<img src="image/confussion_matrix.png">
+## Setup
 
-* Heat Map
-<img src="image/Heat_map.png">
+Use Python and create a virtual environment from the project directory:
 
-* Reports
-<img src="image/Reports.png">
-
-# Try It OUT
-1. Clone the repo to your local machine
-```
-   > https://github.com/gokulbhaveshjoshi/FakeNewsDetectionSystem.git
-   > cd FakeNewsDetectionSystem
+```bash
+python -m venv .venv
 ```
 
+Activate it:
 
-# Run project
-* first go to project home directory
-* Create machine learning model by running command -
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the project dependencies:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+## Train the model
+
+From the project directory, run:
+
+```bash
 python fake_news_detection.py
-* Automatically create a serialized model at `models/model.pickle`
-* Run app.py on command prompt-
-python app.py
-By default, flask will run on port 5000.
+```
 
-Navigate to URL http://127.0.0.1:5000 
+The script creates `models/` if needed and writes `models/model.pickle`.
+This generated model is ignored by Git, so train it after setting up a fresh
+checkout before starting the web app.
+
+## Run the web app
+
+```bash
+python app.py
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser. The app uses
+port `5000` by default; set the `PORT` environment variable to use another port.
+
+## Project files
+
+```text
+app.py                              Flask web application
+fake_news_detection.py             Model training and evaluation
+datasets/fake_or_real_news.csv     Training dataset
+models/model.pickle                Generated trained model (Git-ignored)
+templates/main.html                Web form and prediction display
+static/css/style.css               Page styles
+Fake_News_Detection_system.ipynb   Jupyter notebook
+requirements.txt                   Python dependencies
+```
+
+## Notes
+
+- The train/test split is randomized, so evaluation results can vary between
+  runs.
+- Predictions reflect patterns learned from this dataset; they are not a
+  verification of an article's claims or source.
+- Article extraction requires the submitted URL to be reachable and compatible
+  with `newspaper3k`.
