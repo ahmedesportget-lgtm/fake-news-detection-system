@@ -2,7 +2,7 @@
 
 A small Flask application that classifies news article text as `FAKE` or `REAL`.
 It trains a scikit-learn pipeline on the included dataset and can extract an
-article summary from a URL before making a prediction.
+article text from a URL before making a prediction.
 
 ## How it works
 
@@ -16,8 +16,9 @@ classification report and confusion matrix, then saves the trained pipeline to
 `models/model.pickle`.
 
 The Flask app loads that model. On the home page, submit a publicly accessible
-news article URL; the app extracts and summarizes the article with
-`newspaper3k`, then displays the model's predicted label.
+news article URL; the app extracts the article text with `newspaper3k` and
+displays the model's predicted label. The classifier uses the full extracted
+text, so no NLTK tokenizer data download is required.
 
 ## Dataset
 

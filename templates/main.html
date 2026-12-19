@@ -1,34 +1,88 @@
 <!DOCTYPE html>
-<html >
-
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Fake News Detection</title>
-  <link href='https://fonts.googleapis.com/css?family=Pacifico' rel='stylesheet' type='text/css'>
-<link href='https://fonts.googleapis.com/css?family=Arimo' rel='stylesheet' type='text/css'>
-<link href='https://fonts.googleapis.com/css?family=Hind:300' rel='stylesheet' type='text/css'>
-<link href='https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300' rel='stylesheet' type='text/css'>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veritas · Fake News Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
- <div class="login">
-	<h1>Predict Fake News</h1>
+  <div class="bg">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <span class="grid"></span>
+  </div>
 
-     <!-- Main Input For Receiving Query to our ML -->
-    <form action="{{ url_for('predict')}}"method="post">
-    	<input type="text" name="news" placeholder="Enter the news url" required="required" />
-        <button type="submit" class="btn btn-primary btn-block btn-large">Predict</button>
+  <main class="shell">
+    <header class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      </span>
+      <span class="brand-name">Veritas</span>
+    </header>
 
-    </form>
+    <section class="card" id="card">
+      <span class="pill">ML + NLP powered</span>
+      <h1>Is that story <em>real</em>?</h1>
+      <p class="sub">Paste a news article link and our model will analyse the text and tell you whether it looks trustworthy.</p>
 
-   <br>
-   <br>
-   {{ prediction_text }}
+      <!-- Main input for receiving the query to our ML model -->
+      <form action="{{ url_for('predict') }}" method="post" id="form" autocomplete="off">
+        <label class="field" for="news">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>
+          <input type="text" id="news" name="news" placeholder="https://example.com/news-article" required>
+        </label>
 
- </div>
+        <button type="submit" class="btn" id="btn">
+          <span class="btn-label">Analyse article</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
 
+      {% if prediction_text %}
+      <div class="result" id="result" role="status">
+        <span class="result-icon" id="result-icon"></span>
+        <div>
+          <small>Verdict</small>
+          <p id="result-text">{{ prediction_text }}</p>
+        </div>
+      </div>
+      {% endif %}
+    </section>
 
+    <footer>Predictions are model estimates, not facts. Always cross-check with trusted sources.</footer>
+  </main>
+
+  <script>
+    // Loading state on submit
+    var form = document.getElementById('form');
+    form.addEventListener('submit', function () {
+      document.getElementById('btn').classList.add('loading');
+      document.getElementById('card').classList.add('scanning');
+    });
+
+    // Colour the verdict based on its wording
+    var res = document.getElementById('result');
+    if (res) {
+      var t = document.getElementById('result-text').textContent.toLowerCase();
+      var icon = document.getElementById('result-icon');
+      var isFake = /fake|false|unreliable|misleading/.test(t);
+      var isReal = /real|true|genuine|reliable|authentic/.test(t);
+      if (isFake && !isReal) {
+        res.classList.add('fake');
+        icon.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      } else if (isReal && !isFake) {
+        res.classList.add('real');
+        icon.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+      } else {
+        icon.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/></svg>';
+      }
+    }
+  </script>
 </body>
 </html>
